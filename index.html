@@ -28,17 +28,24 @@
   --float:0 1px 2px rgba(17,24,39,.08),0 18px 44px -12px rgba(17,24,39,.22);
   --key-a:#FFFFFF; --key-b:#E6E8EA; --key-edge:rgba(17,24,39,.20); --key-lip:#FFFFFF; --drop:rgba(17,24,39,.22);
   --well:rgba(17,24,39,.075); --well-in:rgba(17,24,39,.20); --well-lip:rgba(255,255,255,.9);
-  --bone:#E3D6B4; --bone-edge:#A8976B; --muscle:#D9625C; --t:.3s ease;
+  --bone:#E3D6B4; --bone-edge:#A8976B; --muscle:#D9625C; --t:.3s ease; --blur:16px;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555C66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   transition:--key-a var(--t),--key-b var(--t),--key-edge var(--t),--key-lip var(--t),--drop var(--t),--well var(--t),--well-in var(--t),--well-lip var(--t),--glass-a var(--t),--glass-b var(--t),--rim-a var(--t),--rim-b var(--t);
 }
 html[data-theme="dark"]{
   --bg:#0B0E14; --text:#F3F4F6; --muted:#A0A9B7; --line:#AEB8C6;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A0A9B7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --bone-edge:transparent; --signal:#FF5A14; --signal-text:#FF8A55;
   --glass-a:rgba(38,46,62,.62); --glass-b:rgba(17,24,39,.50); --rim-a:rgba(255,255,255,.24); --rim-b:rgba(255,255,255,.06);
   --float:0 1px 2px rgba(0,0,0,.4),0 20px 48px -12px rgba(0,0,0,.7);
   --key-a:#353C49; --key-b:#222832; --key-edge:rgba(0,0,0,.62); --key-lip:rgba(255,255,255,.16); --drop:rgba(0,0,0,.55);
   --well:rgba(0,0,0,.30); --well-in:rgba(0,0,0,.62); --well-lip:rgba(255,255,255,.07);
 }
+/* perfiles gráficos: Medio suaviza menos el fondo; Bajo prescinde del desenfoque y usa paneles más opacos */
+html[data-quality="medio"]{--blur:8px}
+html[data-quality="bajo"]{--glass-a:rgba(255,255,255,.90); --glass-b:rgba(246,248,250,.82)}
+html[data-quality="bajo"][data-theme="dark"]{--glass-a:rgba(34,41,55,.92); --glass-b:rgba(19,25,36,.88)}
+html[data-quality="bajo"] .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px;font-weight:400;
@@ -63,7 +70,7 @@ button{cursor:pointer}
 .hud{position:fixed;z-index:20}
 .glass{border-radius:16px;border:1px solid transparent;
   background:linear-gradient(165deg,var(--glass-a),var(--glass-b)) padding-box;
-  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(1.5);backdrop-filter:blur(var(--blur)) saturate(1.5);
   box-shadow:var(--float);transition:opacity var(--t),transform var(--t),visibility var(--t)}
 .glass::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(165deg,var(--rim-a),var(--rim-b) 42%,var(--rim-b) 70%,var(--rim-a));
@@ -89,8 +96,11 @@ button{cursor:pointer}
 #toggle-controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 #toggle-controls svg path{fill:currentColor;stroke:none;opacity:.35;transition:opacity .15s ease}
 #toggle-controls[aria-pressed="true"] svg path{opacity:1}
-#toggles{top:16px;right:16px;width:256px;height:52px;padding:0 9px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
-#toggles .key{padding:0 8px}
+#toggles{top:16px;right:16px;width:256px;height:52px;padding:0 9px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:5px;align-items:center}
+#toggles .key{padding:0 8px;gap:6px}
+#quality{appearance:none;-webkit-appearance:none;width:100%;padding-right:20px!important;color:inherit;font:inherit;font-weight:500;cursor:pointer;
+  background:var(--chev) no-repeat right 7px center/9px,linear-gradient(180deg,var(--key-a),var(--key-b))}
+#quality option{background:var(--bg);color:var(--text)}
 #views{bottom:16px;left:50%;transform:translateX(-50%);padding:5px;display:flex}
 #views .bed{grid-auto-flow:column;width:100%}
 #views .key{min-width:84px}
@@ -176,7 +186,7 @@ body.no-labels #leader-lines{opacity:0}
 @media (max-width:1080px){ #views .key{min-width:0;padding:0 10px;font-size:12px} #views .led{display:none} }
 @media (max-width:760px){
   #head{top:10px;left:10px;width:52px;padding:0 8px} #head h1{display:none}
-  #toggles{top:10px;right:10px;width:196px} #toggles .key{font-size:11px;gap:5px;padding:0 4px}
+  #toggles{top:10px;right:10px;width:196px} #toggles .key{font-size:11px;padding:0 6px} #toggles .led{display:none} #quality{padding-right:16px!important;background-position:right 5px center,0 0}
   #controls{top:70px;left:10px;width:min(284px,calc(100vw - 20px));max-height:calc(100vh - 142px);z-index:22}
   #filter{padding:6px 6px 4px} #filter button{font-size:11px;height:26px}
   #labels{top:70px;right:10px;width:196px;max-height:calc(100vh - 142px)} #labels li{padding-left:20px;height:21px} #labels li span{font-size:10.5px}
@@ -203,6 +213,7 @@ body.no-labels #leader-lines{opacity:0}
 <div id="toggles" class="hud glass">
   <button class="key" id="toggle-labels" aria-pressed="true" title="Mostrar u ocultar las etiquetas"><i class="led"></i>Etiquetas</button>
   <button class="key" id="toggle-theme" aria-pressed="false" title="Cambiar entre modo claro y oscuro"><i class="led"></i>Oscuro</button>
+  <select class="key" id="quality" aria-label="Calidad gráfica" title="Calidad gráfica"><option value="alto">Alto</option><option value="medio">Medio</option><option value="bajo">Bajo</option></select>
 </div>
 <div id="views" class="hud glass" role="group" aria-label="Vista de cámara"><div class="bed">
   <button class="key" data-view="anterior"><i class="led"></i>Anterior</button>
@@ -268,12 +279,16 @@ const cartilageMat = new THREE.MeshPhysicalMaterial({
   color: '#D8E8F2', roughness: .2, metalness: 0, transmission: .35, thickness: .08, ior: 1.38, clearcoat: .6, clearcoatRoughness: .25
 });
 
+/* Sin transmisión: la escena no se dibuja dos veces por fotograma. Lo usan los perfiles Medio y Bajo */
+const cartilageLite = new THREE.MeshStandardMaterial({ color: '#D8E8F2', roughness: .25, metalness: 0, transparent: true, opacity: .75 });
+
 /* =====================================================================
    GEOMETRÍA: acabado común a todos los huesos
    Suelda la costura, orienta caras, añade relieve y tono, y extrae la
    capa de cartílago de las zonas articulares (peso 'cart' por vértice).
    ===================================================================== */
-function finishGeometry(geo, cart, { relief = .012, grain = 1.6, seed = 0 } = {}) {
+function finishGeometry(geo, cart, { relief = .012, grain = 1.6, seed = 0, grid = null } = {}) {
+  const raw = geo.attributes.position.array.slice();
   geo.deleteAttribute('uv'); geo.deleteAttribute('normal');
   geo.setAttribute('cart', new THREE.Float32BufferAttribute(cart, 1));
   geo = mergeVertices(geo, 1e-4);
@@ -308,6 +323,29 @@ function finishGeometry(geo, cart, { relief = .012, grain = 1.6, seed = 0 } = {}
     cartilage = new THREE.BufferGeometry();
     cartilage.setAttribute('position', new THREE.BufferAttribute(cp, 3));
     cartilage.setIndex(keep); cartilage.computeVertexNormals();
+    const cn = cartilage.attributes.normal.array;                                // vértices del borde que la malla fina no usa: normal del hueso
+    for (let i = 0; i < cn.length; i += 3) if (!(cn[i] * cn[i] + cn[i + 1] * cn[i + 1] + cn[i + 2] * cn[i + 2] > .5)) for (let k = 0; k < 3; k++) cn[i + k] = sn[i + k];
+  }
+  // Versión ligera: menos columnas y filas, con las normales de la malla fina, así el sombreado no cambia
+  if (grid) {
+    const key = (q, i) => Math.round(q[i * 3] * 1e4) + ',' + Math.round(q[i * 3 + 1] * 1e4) + ',' + Math.round(q[i * 3 + 2] * 1e4), map = new Map();
+    for (let i = 0; i < p.count; i++) map.set(key(smooth, i), i);
+    const id = (c, j) => map.get(key(raw, grid.at(c, j))), pick = (cols, rows, test) => {
+      const out = [];
+      for (let c = 0; c + cols <= grid.cols; c += cols) for (let k = 0; k < rows.length - 1; k++) {
+        const a = id(c, rows[k]), b = id(c, rows[k + 1]), d = id(c + cols, rows[k]), e = id(c + cols, rows[k + 1]);
+        for (const t of grid.flip ? [[a, b, d], [b, e, d]] : [[a, d, b], [b, d, e]]) if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2] && (!test || Math.max(w.getX(t[0]), w.getX(t[1]), w.getX(t[2])) > .06)) out.push(...t);
+      }
+      return out;
+    };
+    const orient = (g, out) => {                                                 // mismo sentido de giro que la malla fina
+      const q = g.attributes.position, m = g.attributes.normal; let sum = 0;
+      for (let i = 0; i < out.length; i += 3) { a.fromBufferAttribute(q, out[i]); b.fromBufferAttribute(q, out[i + 1]).sub(a); c.fromBufferAttribute(q, out[i + 2]).sub(a); sum += b.cross(c).dot(a.fromBufferAttribute(m, out[i])); }
+      if (sum < 0) for (let i = 0; i < out.length; i += 3) { const t = out[i]; out[i] = out[i + 1]; out[i + 1] = t; }
+      return out;
+    };
+    geo.userData.lite = orient(geo, pick(grid.step, grid.rows));
+    if (cartilage) cartilage.userData.lite = orient(cartilage, pick(grid.cartStep, grid.cartRows, true));
   }
   geo.deleteAttribute('cart');
   geo.computeBoundingBox(); geo.computeBoundingSphere();
@@ -322,7 +360,26 @@ function finishGeometry(geo, cart, { relief = .012, grain = 1.6, seed = 0 } = {}
      head { y, R }                              cabeza redondeada (cóndilo)
      sculpt(v), cart(v)                         tubérculos y cartílago
    ===================================================================== */
-function createLongBone({ yA, yB, section, capA, capB, head, sculpt, cart, segments = 44, rowsSide = 40, fillet = .1, falloff = 1, relief, seed }) {
+/* Sustituye una malla por su versión ligera, con solo los vértices que usa */
+function lighten(mesh) {
+  const g = mesh.geometry, src = g.userData.lite; if (!src) return;
+  const map = new Map(), idx = src.map(i => { if (!map.has(i)) map.set(i, map.size); return map.get(i); }), out = new THREE.BufferGeometry();
+  for (const n in g.attributes) { const a = g.attributes[n], v = new Float32Array(map.size * a.itemSize); for (const [i, k] of map) for (let c = 0; c < a.itemSize; c++) v[k * a.itemSize + c] = a.array[i * a.itemSize + c]; out.setAttribute(n, new THREE.BufferAttribute(v, a.itemSize)); }
+  out.setIndex(idx); out.computeBoundingBox(); out.computeBoundingSphere();
+  g.userData = {}; mesh.userData.fine = g; mesh.userData.lite = out;
+}
+/* Filas que conserva la versión ligera: siempre los bordes de cada tramo, y más densas junto a las epífisis */
+function liteRows(rows, cap, side) {
+  const keep = []; let start = 0;
+  rows.forEach((r, j) => {
+    if (!j || rows[j - 1].k !== r.k) start = j;
+    const last = j === rows.length - 1 || rows[j + 1].k !== r.k, n = j - start, step = r.k === 'S' ? side(r.y) : r.d || r.k === 'H' ? 2 : cap;
+    if (!n || last || n % step === 0) keep.push(j);
+  });
+  return keep;
+}
+
+function createLongBone({ yA, yB, section, capA, capB, head, sculpt, cart, segments = 48, rowsSide = 40, fillet = .1, falloff = 1, relief, seed }) {
   const rows = [], K = .8;
   for (let i = 0; i <= 8; i++) rows.push({ k: 'A', s: K * i / 8, d: 0 });
   for (let i = 1; i <= 4; i++) { const t = i / 4 * Math.PI / 2; rows.push({ k: 'A', s: K + (1 - K) * Math.sin(t), d: fillet * (1 - Math.cos(t)) }); }
@@ -364,7 +421,8 @@ function createLongBone({ yA, yB, section, capA, capB, head, sculpt, cart, segme
       w[q] = cart ? clamp(cart(v, r), 0, 1) : 0;
     }
   }
-  return finishGeometry(geo, w, { relief, seed });
+  const long = y1 - y0 > 12, all = rows.map((_, j) => j);
+  return finishGeometry(geo, w, { relief, seed, grid: { cols: segments, at: (c, j) => (c % segments) * nR + j, step: segments / 16, rows: liteRows(rows, 4, y => long && y - y0 > 4 && y1 - y > 4 ? 4 : 2), get cartStep() { return this.step; }, get cartRows() { return this.rows; } } });
 }
 
 /* ---------- interpolación suave de una tabla de secciones ---------- */
@@ -414,7 +472,7 @@ function createDigitBone({ L, R, W, base, waist, bow = .05, prevR = 0, groove = 
   };
   const bone = createLongBone({
     yA, section, capA: dish, head: { y: hy, R: hR }, seed, falloff: .35, fillet: .17, relief: tuft ? .02 : .011,
-    segments: 40, rowsSide: 34,
+    segments: 48, rowsSide: 34,
     sculpt: v => {
       if (groove && v.y > L - R * 1.1) {                                         // tróclea: dos cóndilos y surco medio
         const k = 1 - groove * gauss(v.x, W * .34) * smoothstep(v.y, L - R * 1.1, L - R * .4);
@@ -476,7 +534,7 @@ const ULNA_TABLE = stationTable([          // y, x medial, x lateral, z dorsal, 
 function createUlna() {
   const T = ULNA_TABLE;
   return createLongBone({
-    yA: -26.75, yB: -.6, segments: 60, rowsSide: 130, fillet: .42, falloff: .5, relief: .02, seed: 7,
+    yA: -26.75, yB: -.6, segments: 64, rowsSide: 130, fillet: .42, falloff: .5, relief: .02, seed: 7,
     section: y => { const [xl, xr, zb, zf] = T(y), m = smoothstep(y, -21, -16) * (1 - smoothstep(y, -6, -3)), cx = (xl + xr) / 2, cz = (zb + zf) / 2;
       return { cx, cz, xp: (xr - xl) / 2 * (1 + .16 * m), xn: (xr - xl) / 2, zp: (zf - zb) / 2, zn: (zf - zb) / 2 }; },
     capA: (x, z) => -26.75 - .12 * gauss(Math.hypot(x + 1.15, z + .55), .8),
@@ -571,7 +629,47 @@ function createCarpal(spec) {
     pos.setXYZ(i, p.x, p.y, p.z);
     w[i] = contact * (spec.hook && p.z > .85 ? 0 : 1);
   }
-  return finishGeometry(geo, w, { relief: .03, grain: 2.4, seed: spec.c.x * 3 + 11 });
+  const every = n => Array.from({ length: 52 / n + 1 }, (_, i) => i * n);
+  return finishGeometry(geo, w, { relief: .03, grain: 2.4, seed: spec.c.x * 3 + 11, grid: { cols: 72, at: (c, j) => j * 73 + c % 72, step: 2, rows: every(2), cartStep: 2, cartRows: every(2) } });
+}
+
+/* =====================================================================
+   PERFILES GRÁFICOS
+   ratio: densidad de píxel · lights × map: fuentes con sombra y su mapa · fine: sombra en tendones y carpo
+   physical: cartílago translúcido y mallas finas · clear: barniz de los tejidos · cartilage: opacidad del cartílago sin transmisión · key/hemi: compensación de luz
+   ===================================================================== */
+const QUALITY = {
+  alto:  { ratio: 2,    lights: 6, map: 1024, fine: true,  clear: true,  physical: true,  cartilage: .75, key: 1,   hemi: 0 },
+  medio: { ratio: 1.35, lights: 2, map: 512,  fine: false, clear: true,  physical: false, cartilage: .75, key: 1,   hemi: 0 },
+  bajo:  { ratio: 1,    lights: 0, map: 0,    fine: false, clear: false, physical: false, cartilage: 1,   key: .82, hemi: .22 }
+};
+let quality = 'alto', Q = QUALITY.alto, chosen = null;                           // chosen: elección manual, tiene prioridad y se recuerda
+try { const q = localStorage.getItem('visor-calidad'); if (QUALITY[q]) chosen = q; } catch { /* almacenamiento bloqueado */ }
+/* Celular → Bajo, tableta → Medio, PC → Alto; si el PC declara gráficos integrados baja a Medio, y sin aceleración a Bajo */
+function detectQuality() {
+  if (matchMedia('(pointer: coarse)').matches) return Math.min(screen.width, screen.height) < 600 ? 'bajo' : 'medio';
+  const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return 'bajo';
+  return /intel.*(hd|uhd|iris)|radeon(\(tm\))? (graphics|vega|r[2-7] )/i.test(gpu) ? 'medio' : 'alto';
+}
+function applyQuality(name) {
+  quality = name; Q = QUALITY[name]; document.documentElement.dataset.quality = name; $('quality').value = name;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Q.ratio)); renderer.setSize(innerWidth, innerHeight, false);
+  const shadows = Q.lights > 0; renderer.shadowMap.enabled = shadows; wall.visible = shadows;
+  softbox.forEach((l, i) => {                                                    // las fuentes activas quedan repartidas sobre el disco
+    const on = shadows ? i % (NK / Q.lights) === 0 : i === 0; l.visible = on; l.castShadow = on && shadows;
+    if (l.shadow.map && (!l.castShadow || l.shadow.mapSize.x !== Q.map)) { l.shadow.map.dispose(); l.shadow.map = null; }
+    if (shadows) l.shadow.mapSize.set(Q.map, Q.map);
+  });
+  for (const o of [...cartilages, ...bones.map(b => b.mesh)]) if (o.userData.fine) o.geometry = Q.physical ? o.userData.fine : o.userData.lite;
+  for (const c of cartilages) { c.material = Q.physical ? cartilageMat : cartilageLite; c.receiveShadow = Q.fine; }
+  for (const b of bones) { b.mesh.receiveShadow = Q.fine || !b.small; b.mat.needsUpdate = true; b.proxy.visible = Q.physical; }
+  for (const L of softLayers) {
+    if (L.kind !== 'sheath') { L.mat.clearcoat = Q.clear ? L.kind === 'belly' ? .22 : .45 : 0; for (const m of L.meshes) m.receiveShadow = Q.fine || L.kind === 'belly'; }
+    L.mat.needsUpdate = true;
+  }
+  cartilageMat.needsUpdate = cartilageLite.needsUpdate = wall.material.needsUpdate = true;
+  layersDirty = true; slow = 0; settleFrames = 90; wake();
 }
 
 /* =====================================================================
@@ -579,7 +677,6 @@ function createCarpal(spec) {
    ===================================================================== */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -618,11 +715,11 @@ controls.minDistance = 14; controls.maxDistance = 190; controls.zoomSpeed = .8;
 
 /* Luz principal como softbox: varias fuentes PCFSoft repartidas sobre un disco suman una penumbra ancha */
 const studio = new THREE.Group(); scene.add(studio);
-const KEY_POS = V(-27, 27, 27), softbox = [], NK = innerWidth <= 760 ? 3 : 6;
+const KEY_POS = V(-27, 27, 27), softbox = [], NK = 6;
 for (let i = 0; i < NK; i++) {
   const l = new THREE.DirectionalLight('#FFFAF2', 1), a = i / NK * Math.PI * 2, rad = 3;
   l.position.copy(KEY_POS).add(V(Math.cos(a) * rad, Math.sin(a) * rad, -Math.cos(a) * rad * .6));
-  l.castShadow = true; l.shadow.mapSize.set(768, 768);
+  l.castShadow = true;
   Object.assign(l.shadow.camera, { left: -26, right: 26, top: 28, bottom: -28, near: 5, far: 120 });
   l.shadow.bias = -.0006; l.shadow.normalBias = .07;
   studio.add(l, l.target); softbox.push(l);
@@ -652,6 +749,7 @@ let theme = 'light', lastAz = NaN;
    ===================================================================== */
 const bones = [];                                                                // { id, name, mesh, anchor, mat, glow }
 const J = {};                                                                    // articulaciones
+const cartilages = [];
 const forearm = new THREE.Group(); scene.add(forearm);
 
 function addBone(id, name, parent, geo, offset = null) {
@@ -659,7 +757,7 @@ function addBone(id, name, parent, geo, offset = null) {
   const mesh = new THREE.Mesh(geo.bone, mat); mesh.castShadow = mesh.receiveShadow = true; mesh.name = name;
   if (offset) mesh.position.copy(offset);
   parent.add(mesh);
-  if (geo.cartilage) { const c = new THREE.Mesh(geo.cartilage, cartilageMat); c.receiveShadow = true; c.userData.boneIndex = bones.length; mesh.add(c); }
+  if (geo.cartilage) { const c = new THREE.Mesh(geo.cartilage, cartilageMat); c.receiveShadow = true; c.userData.boneIndex = bones.length; mesh.add(c); cartilages.push(c); }
   const anchor = new THREE.Object3D(); geo.bone.boundingBox.getCenter(anchor.position); mesh.add(anchor);
   if (!CARPALS.some(c => c.id === id)) {                                         // en huesos largos, centro de la sección media (sigue la curvatura)
     const p = geo.bone.attributes.position, bb = geo.bone.boundingBox, y0 = anchor.position.y, tol = (bb.max.y - bb.min.y) * .05, box = new THREE.Box3(), v = V();
@@ -667,7 +765,7 @@ function addBone(id, name, parent, geo, offset = null) {
     if (!box.isEmpty()) { box.getCenter(anchor.position); anchor.position.y = y0; }
   }
   mesh.userData.boneIndex = bones.length;
-  bones.push({ id, name, mesh, anchor, mat, glow: 0 });
+  bones.push({ id, name, mesh, anchor, mat, glow: 0, small: CARPALS.some(c => c.id === id) });
   return mesh;
 }
 /* Pivote en coordenadas anatómicas: origen = centro de rotación, Y = eje distal, Z = sentido de flexión */
@@ -889,7 +987,6 @@ class Strand {
     this.forearm = anchors.some(a => a.t === 'f' || a.t === 'b');
     this.P = anchors.map(() => V()); this.N = anchors.map(() => V());
     this.C = Array.from({ length: rings }, () => V()); this.D = Array.from({ length: rings }, () => V()); this.W = new Float32Array(rings); this.H = new Float32Array(rings);
-    this.curve = new THREE.CatmullRomCurve3(this.P, false, 'centripetal');
     const nv = rings * (segs + 1), g = this.geo = new THREE.BufferGeometry(), idx = [];
     const attr = (n, k, dyn) => { const at = new THREE.BufferAttribute(new Float32Array(nv * k), k); if (dyn) at.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, at); return at; };
     this.pos = attr('position', 3, 1); this.nor = attr('normal', 3, 1); this.act = attr('act', 1, 1); const fib = attr('fib', 2);
@@ -918,12 +1015,25 @@ class Strand {
       const over = mid.distanceTo(c) - P[i].distanceTo(c); if (over > 0) P[i].lerp(mid, smoothstep(over, 0, .15));
     }
   }
+  /* Coeficientes de CatmullRomCurve3 (centrípeta) en el tramo k: se calculan una vez por tramo, no por anillo */
+  segment(k) {
+    const { P } = this, n = P.length, b = P[k], c = P[k + 1], K = Strand.K, a = k > 0 ? P[k - 1] : Strand.p.subVectors(P[0], P[1]).add(P[0]), d = k + 2 < n ? P[k + 2] : Strand.q.subVectors(P[n - 1], P[n - 2]).add(P[n - 1]);
+    let d0 = Math.pow(a.distanceToSquared(b), .25), d1 = Math.pow(b.distanceToSquared(c), .25), d2 = Math.pow(c.distanceToSquared(d), .25);
+    if (d1 < 1e-4) d1 = 1; if (d0 < 1e-4) d0 = d1; if (d2 < 1e-4) d2 = d1;
+    for (let i = 0; i < 3; i++) {
+      const x0 = i ? i > 1 ? a.z : a.y : a.x, x1 = i ? i > 1 ? b.z : b.y : b.x, x2 = i ? i > 1 ? c.z : c.y : c.x, x3 = i ? i > 1 ? d.z : d.y : d.x;
+      const t1 = ((x1 - x0) / d0 - (x2 - x0) / (d0 + d1) + (x2 - x1) / d1) * d1, t2 = ((x2 - x1) / d1 - (x3 - x1) / (d1 + d2) + (x3 - x2) / d2) * d1;
+      K[i * 4] = x1; K[i * 4 + 1] = t1; K[i * 4 + 2] = -3 * x1 + 3 * x2 - 2 * t1 - t2; K[i * 4 + 3] = 2 * x1 - 2 * x2 + t1 + t2;
+    }
+  }
   /* Centro, cara superficial y semiejes de cada anillo, antes de resolver contactos */
   trace() {
-    const { rings, P, N, C, D, W, H, size, curve } = this, last = P.length - 1;
+    const K = Strand.K; let seg = -1;
+    const { rings, P, N, C, D, W, H, size } = this, last = P.length - 1;
     for (let i = 0; i < rings; i++) {
       const s = i / (rings - 1), u = s * last, k = Math.min(Math.floor(u), last - 1), f = u - k, e = f * f * (3 - 2 * f);
-      curve.getPoint(s, C[i]); D[i].lerpVectors(N[k], N[k + 1], e);
+      if (k !== seg) this.segment(seg = k);
+      C[i].set(K[0] + f * (K[1] + f * (K[2] + f * K[3])), K[4] + f * (K[5] + f * (K[6] + f * K[7])), K[8] + f * (K[9] + f * (K[10] + f * K[11]))); D[i].lerpVectors(N[k], N[k + 1], e);
       let w, d;
       if (this.belly) { const m = Math.pow(Math.sin(Math.PI * Math.pow(clamp(s, 0, 1), .9)), .82), z = this.grow; w = .10 + (size.w * z - .10) * m; d = .07 + (size.d * z - .07) * m; }
       else { w = lerp(size[k][0], size[k + 1][0], e); d = lerp(size[k][1], size[k + 1][1], e);
@@ -950,10 +1060,14 @@ class Strand {
         aa[o] = fn ? act(c) : act;
       }
     }
+    // Esfera envolvente ajustada: el raycaster descarta casi todos los tubos sin mirar sus triángulos
+    const S = this.geo.boundingSphere; let far = 0, wide = 0; S.center.copy(C[rings >> 1]);
+    for (let i = 0; i < rings; i++) { far = Math.max(far, S.center.distanceToSquared(C[i])); wide = Math.max(wide, W[i], H[i]); }
+    S.radius = Math.sqrt(far) + wide;
     this.pos.needsUpdate = this.nor.needsUpdate = this.act.needsUpdate = true;
   }
 }
-Strand.p = V(); Strand.q = V(); Strand.t = V(); Strand.n = V(); Strand.b = V();
+Strand.p = V(); Strand.q = V(); Strand.t = V(); Strand.n = V(); Strand.b = V(); Strand.K = new Float64Array(12);
 
 /* ---------- superficie real del hueso en una altura dada (cara palmar +1 / dorsal -1) ---------- */
 const boneById = id => bones.find(b => b.id === id);
@@ -969,7 +1083,7 @@ function surf(id, y, side, x = 0) {
    ===================================================================== */
 applyPose({ ...Object.fromEntries(Object.keys(LIMITS).map(k => [k, 0])), pron: 90 }); scene.updateMatrixWorld(true);
 const muscles = [];
-function muscle(id, name, group, pts, n, w, d, { f, tw = 20 } = {}) {
+function muscle(id, name, group, pts, n, w, d, { f, tw = 14 } = {}) {
   const anchors = pts.map((p, i) => A.f(p[0], p[1], p[2], ...(Array.isArray(n[0]) ? n[i] : n), f ? f(p[1]) : undefined));
   const layer = softLayer(group, 'belly');
   const s = new Strand(anchors, { w, d }, { rings: 44, segs: tw, layer, name, belly: true });
@@ -1080,7 +1194,7 @@ function pathLength(P) { let l = 0; for (let i = 1; i < P.length; i++) l += P[i]
   intrinsic('apb', 'Abductor Corto del Pulgar', 'pulgar', [A.o(C, 2.50, 1.95, 1.78, .4, .9), A.c(G, 58, 1.56, 1.0), A.c(G, 66, 1.50, 2.35), A.c(G, 74, 1.04, 3.75), A.c(M, 78, .70, .50)], [[.30, .10], [.50, .31], [.50, .32], [.24, .15], [.13, .05]]);
   intrinsic('fpb', 'Flexor Corto del Pulgar', 'pulgar', [A.o(C, 1.95, 2.85, 1.82, .1, 1), A.c(G, 14, 1.26, 1.45), A.c(G, 22, 1.24, 2.6), A.c(G, 38, .98, 3.85), A.c(M, 44, .68, .50)], [[.24, .10], [.40, .27], [.40, .28], [.20, .14], [.12, .05]]);
   // Aductor: abanico desde el 3.er metacarpiano, por debajo de los flexores, hasta la base del pulgar
-  intrinsic('add', 'Aductor del Pulgar', 'pulgar', [A.o(C, .74, 5.75, .16), A.o(C, 1.42, 5.80, .34), A.o(C, 1.80, 5.83, .33), A.o(C, 2.16, 5.86, .34), A.o(C, 2.56, 5.92, .42), A.o(C, 2.98, 5.98, .62), A.c(M, -82, .98, -.35), A.c(M, -78, .66, .42)], [[1.45, .04], [1.38, .07], [1.30, .05], [1.22, .05], [1.08, .10], [.88, .22], [.36, .20], [.16, .06]], { rings: 40, segs: 20, bulge: .30, fan: true });
+  intrinsic('add', 'Aductor del Pulgar', 'pulgar', [A.o(C, .74, 5.75, .16), A.o(C, 1.42, 5.80, .34), A.o(C, 1.80, 5.83, .33), A.o(C, 2.16, 5.86, .34), A.o(C, 2.56, 5.92, .42), A.o(C, 2.98, 5.98, .62), A.c(M, -82, .98, -.35), A.c(M, -78, .66, .42)], [[1.45, .04], [1.38, .07], [1.30, .05], [1.22, .05], [1.08, .10], [.88, .22], [.36, .20], [.16, .06]], { rings: 40, segs: 16, bulge: .30, fan: true });
   // Eminencia hipotenar
   intrinsic('odm', 'Oponente del Meñique', 'menique', [A.o(C, -1.42, 2.75, 1.42, -.4, .9), A.c(K, -42, .74, 1.35), A.c(K, -58, .64, 2.5), A.c(K, -74, .50, 3.7)], [[.16, .08], [.32, .20], [.32, .19], [.20, .05]]);
   intrinsic('adm', 'Abductor del Meñique', 'menique', [A.o(C, -2.16, 1.55, 1.36, -.6, .8), A.c(K, -72, 1.10, .9), A.c(K, -82, 1.12, 2.4), A.c(K, -86, .88, 3.95), A.c(Q, -84, .56, .52)], [[.20, .10], [.40, .29], [.40, .30], [.20, .14], [.10, .04]]);
@@ -1163,6 +1277,7 @@ function readActivation(s) {
    ===================================================================== */
 const SL0 = -25.8, SLH = .6, SLN = 43, DIRS = 24, HALF = DIRS / 2, CLEAR = .025;      // rodajas (cm) y direcciones
 const DX = Float32Array.from({ length: DIRS }, (_, i) => Math.cos(i / DIRS * Math.PI * 2)), DZ = Float32Array.from({ length: DIRS }, (_, i) => Math.sin(i / DIRS * Math.PI * 2));
+const OPP = Uint8Array.from({ length: DIRS }, (_, i) => (i + HALF) % DIRS);
 function boneOutline(id) {                                                       // centro y función soporte de cada rodaja, desde la malla
   const m = boneById(id).mesh, P = m.geometry.attributes.position, c = new Float32Array(SLN * 2), h = new Float32Array(SLN * DIRS), on = new Uint8Array(SLN), pts = Array.from({ length: SLN }, () => []);
   for (let i = 0; i < P.count; i++) {
@@ -1176,8 +1291,8 @@ function boneOutline(id) {                                                      
   });
   return { c, h, on };
 }
-const ulnaBody = boneOutline('cubito'), radiusRest = boneOutline('radio');
-const radiusBody = { c: new Float32Array(SLN * 2), h: new Float32Array(SLN * DIRS), on: radiusRest.on }, boneBodies = [ulnaBody, radiusBody];
+const ulnaBody = { ...boneOutline('cubito'), id: 62 }, radiusRest = boneOutline('radio');
+const radiusBody = { id: 63, c: new Float32Array(SLN * 2), h: new Float32Array(SLN * DIRS), on: radiusRest.on }, boneBodies = [ulnaBody, radiusBody];
 function moveRadius() {                                                          // el contorno del radio gira con la pronación
   const pad = .1 * smoothstep(-proAngle, 1, 2.3), turn = ((proAngle / (Math.PI * 2) * DIRS) % DIRS + DIRS) % DIRS;
   for (let k = 0; k < SLN; k++) {
@@ -1186,16 +1301,17 @@ function moveRadius() {                                                         
   }
 }
 const LEARN = 73;                                                                // una muestra cada 2,5°
-const softBody = (strand, muscle) => ({ strand, muscle, c: new Float32Array(SLN * 2), h: new Float32Array(SLN * DIRS), max: new Float32Array(SLN), on: new Uint8Array(SLN), hold: new Float32Array(SLN), calm: new Float32Array(SLN), d: new Float32Array(SLN * 2), path: new Float32Array(LEARN * SLN * 2) });
+const softBody = (strand, muscle) => ({ strand, muscle, id: bodyCount++, lo: 0, hi: -1, near: [], wall: [], sep: new Uint8Array(64 * SLN), c: new Float32Array(SLN * 2), h: new Float32Array(SLN * DIRS), max: new Float32Array(SLN), on: new Uint8Array(SLN), hold: new Float32Array(SLN), calm: new Float32Array(SLN), d: new Float32Array(SLN * 2), path: new Float32Array(LEARN * SLN * 2) });
+let bodyCount = 0;
 const bellyBodies = muscles.map(m => softBody(m.belly, m)), tendonBodies = muscles.flatMap(m => m.tendons.filter(t => t.forearm).map(t => softBody(t, m)));
 function slice(B) {                                                              // corta el tubo en rodajas
-  const { C, D, W, H, rings, belly } = B.strand; B.on.fill(0); const E = B.muscle.belly, root = belly ? 0 : E.C[E.rings - 1].y;
+  const { C, D, W, H, rings, belly } = B.strand; B.on.fill(0); B.lo = SLN; B.hi = -1; const E = B.muscle.belly, root = belly ? 0 : E.C[E.rings - 1].y;
   for (let i = 0; i < rings - 1; i++) {
     const a = C[i], b = C[i + 1], lo = Math.min(a.y, b.y), hi = Math.max(a.y, b.y); if (lo > 0 || hi - lo < 1e-5) continue;
     for (let k = Math.max(0, Math.ceil((lo - SL0) / SLH)); k < SLN && SL0 + k * SLH <= hi; k++) {
       if (B.on[k]) continue; const y = SL0 + k * SLH, f = (y - a.y) / (b.y - a.y), nx = lerp(D[i].x, D[i + 1].x, f), nz = lerp(D[i].z, D[i + 1].z, f), l = Math.hypot(nx, nz) || 1, w = lerp(W[i], W[i + 1], f) + CLEAR, d = lerp(H[i], H[i + 1], f) + CLEAR;
       const tilt = Math.hypot(b.x - a.x, b.z - a.z) / (hi - lo), grow = Math.min(Math.sqrt(1 + tilt * tilt), 1.25);
-      B.on[k] = 1; B.c[k * 2] = lerp(a.x, b.x, f); B.c[k * 2 + 1] = lerp(a.z, b.z, f); B.max[k] = Math.max(w, d) * grow;
+      B.on[k] = 1; if (k < B.lo) B.lo = k; if (k > B.hi) B.hi = k; B.c[k * 2] = lerp(a.x, b.x, f); B.c[k * 2 + 1] = lerp(a.z, b.z, f); B.max[k] = Math.max(w, d) * grow;
       B.hold[k] = belly ? smoothstep(y, SL0, -23.6) : smoothstep(y, root, root + 1.2);   // fijo en el codo; el tendón, unido a su vientre
       B.calm[k] = belly ? 1 : (1 - .35 * smoothstep(y, -4.5, -1)) * (.5 + .5 * smoothstep(y, root, root + 1.2));
       for (let q = 0; q < HALF; q++) B.h[k * DIRS + q] = B.h[k * DIRS + q + HALF] = grow * Math.hypot((DX[q] * nz - DZ[q] * nx) / l * w, (DX[q] * nx + DZ[q] * nz) / l * d);
@@ -1206,14 +1322,15 @@ function slice(B) {                                                             
 function part(A, B, k, share) {
   const i = k * 2, o = k * DIRS, x = B.c[i] + (B.d ? B.d[i] : 0) - A.c[i] - A.d[i], z = B.c[i + 1] + (B.d ? B.d[i + 1] : 0) - A.c[i + 1] - A.d[i + 1];
   if (B.max && x * x + z * z > (A.max[k] + B.max[k]) ** 2) return;
+  const hint = B.id * SLN + k, h0 = A.sep[hint]; if (A.h[o + h0] + B.h[o + OPP[h0]] - x * DX[h0] - z * DZ[h0] <= 0) return;   // siguen separados
   let best = 9, at = 0;
-  for (let q = 0; q < DIRS; q++) { const v = A.h[o + q] + B.h[o + (q + HALF) % DIRS] - x * DX[q] - z * DZ[q]; if (v <= 0) return; if (v < best) { best = v; at = q; } }
+  for (let q = 0; q < DIRS; q++) { const v = A.h[o + q] + B.h[o + OPP[q]] - x * DX[q] - z * DZ[q]; if (v <= 0) { A.sep[hint] = q; return; } if (v < best) { best = v; at = q; } }
   const a = best * share * A.hold[k]; A.d[i] -= DX[at] * a; A.d[i + 1] -= DZ[at] * a;
   if (share < 1) { const b = best * (1 - share) * B.hold[k]; B.d[i] += DX[at] * b; B.d[i + 1] += DZ[at] * b; }
 }
 function soften(B, f, pull = 0) {                                                          // reparte el empuje a lo largo del tejido
   const { c, d, on, calm } = B; let px = 0, pz = 0, any = false;
-  for (let k = 0; k < SLN; k++) {
+  for (let k = B.lo; k <= B.hi; k++) {
     if (!on[k]) { any = false; continue; } const i = k * 2, x = d[i], z = d[i + 1], n = k + 1 < SLN && on[k + 1], ax = any ? px : x, az = any ? pz : z, bx = n ? d[i + 2] : x, bz = n ? d[i + 3] : z;
     d[i] = (x + ((ax + bx) / 2 - x) * f) * calm[k]; d[i + 1] = (z + ((az + bz) / 2 - z) * f) * calm[k];
     if (pull && any && n) { d[i] += ((ax + c[i - 2] + bx + c[i + 2]) / 2 - x - c[i]) * pull; d[i + 1] += ((az + c[i - 1] + bz + c[i + 3]) / 2 - z - c[i + 1]) * pull; }
@@ -1226,10 +1343,16 @@ function settle(bodies, fixed, learn) {
   const at = clamp((90 - current.pron) / 180, 0, 1) * (LEARN - 1), i0 = Math.min(Math.floor(at), LEARN - 2), f = at - i0, passes = learn >= 0 ? 60 : 8, pull = fixed.length ? .35 * smoothstep(90 - current.pron, 15, 110) : 0;
   for (const B of bodies) { slice(B); if (learn < 0) { const o = i0 * SLN * 2, p = B.path; for (let i = 0; i < SLN * 2; i++) B.d[i] = lerp(p[o + i], p[o + SLN * 2 + i], f); } else for (let i = 0; i < SLN * 2; i++) B.d[i] *= .9; }
   for (const B of fixed) slice(B);
+  // Vecinos posibles: solo los que comparten altura
+  for (let a = 0; a < bodies.length; a++) {
+    const A = bodies[a]; A.near.length = A.wall.length = 0;
+    for (let b = a + 1; b < bodies.length; b++) { const B = bodies[b]; if (B.muscle !== A.muscle && B.lo <= A.hi && B.hi >= A.lo) A.near.push(B); }
+    for (const F of fixed) if (F.muscle !== A.muscle && F.lo <= A.hi && F.hi >= A.lo) A.wall.push(F);
+  }
   for (let n = 0; n < passes; n++) {
-    for (let a = 0; a < bodies.length; a++) for (let k = 0, A = bodies[a]; k < SLN; k++) if (A.on[k]) {
-      for (let b = a + 1; b < bodies.length; b++) if (bodies[b].on[k] && bodies[b].muscle !== A.muscle) part(A, bodies[b], k, .5);
-      for (const F of fixed) if (F.on[k] && F.muscle !== A.muscle) part(A, F, k, 1);
+    for (let a = 0; a < bodies.length; a++) for (let A = bodies[a], k = A.lo; k <= A.hi; k++) if (A.on[k]) {
+      for (const B of A.near) if (B.on[k]) part(A, B, k, .5);
+      for (const F of A.wall) if (F.on[k]) part(A, F, k, 1);
       for (const F of boneBodies) if (F.on[k]) part(A, F, k, 1);
     }
     for (const B of bodies) soften(B, n < passes - 3 ? .5 : .15, pull);
@@ -1297,13 +1420,13 @@ function updateLayers(k, kGlow) {
     const on = !!hovered && (L.item === hovered || hovered.layer === L), was = L.now > .5;
     L.now = approach(L.now, layerValue(L) * (fromList && !on ? .2 : 1), k); L.glow = lerp(L.glow, on ? 1 : 0, kGlow);
     if (L.kind === 'sheath') { L.mat.opacity = L.now * (.34 + .3 * L.glow); L.mat.emissiveIntensity = L.glow * .5; } else { setOpacity(L.mat, L.now); L.mat.userData.hi.value = L.glow; }
-    for (const m of L.meshes) { m.visible = L.now > .01; if (L.kind !== 'sheath') m.castShadow = L.now > .5; }
+    for (const m of L.meshes) { m.visible = L.now > .01; if (L.kind !== 'sheath') m.castShadow = L.now > .5 && (Q.fine || L.kind === 'belly'); }
     if (was !== (L.now > .5)) layersDirty = true;
   }
   const was = layerNow.bone, v = layerNow.bone = approach(was, layers.bone, k);
   if (v !== was || layersDirty) {
-    for (const b of bones) { setOpacity(b.mat, v); b.mesh.material.visible = v > .01; b.mesh.castShadow = v > .5; }
-    setOpacity(cartilageMat, v); cartilageMat.visible = v > .01;
+    for (const b of bones) { setOpacity(b.mat, v); b.mesh.material.visible = v > .01; const cast = v > .5 && (Q.fine || !b.small); b.mesh.castShadow = cast && !Q.physical; if (b.proxy) b.proxy.castShadow = cast; }
+    for (const m of [cartilageMat, cartilageLite]) { setOpacity(m, v * (m === cartilageLite ? Q.cartilage : 1)); m.visible = v > .01; }
   }
   if (layersDirty || (was > .5) !== (v > .5)) renderer.shadowMap.needsUpdate = true;
   layersDirty = false;
@@ -1460,11 +1583,12 @@ for (const b of sorted) {
 }
 /* Una etiqueta pierde su línea si su capa está oculta */
 const isShown = b => b.soft ? layerValue(b.layer) > .02 : layers.bone > .02;
-function markShown() { for (const b of items) b.li?.classList.toggle('off', !isShown(b)); }
+function markShown() { linesDirty = true; for (const b of items) b.li?.classList.toggle('off', !isShown(b)); }
 let hovered = null, hoverSource = '';
 function setHover(b, source) {
   hoverSource = source;
   if (b === hovered) return;
+  wake();
   if (hovered) { hovered.li.classList.remove('on'); hovered.g.classList.remove('on'); }
   hovered = b;
   svg.classList.toggle('focus', !!b); labelPanel.classList.toggle('focus', !!b);
@@ -1494,7 +1618,7 @@ let LANES_X = 1, LANES_Y = 1, filter = 'oseo';
 function setFilter(id) {
   filter = id; setHover(null, 'list');
   const active = b => filter === 'todos' || (filter === 'muscular') === !!b.soft, rows = sorted.filter(active);
-  for (const b of items) { b.active = active(b); b.li.hidden = !b.active; b.sy = null; if (!b.active) b.g.style.display = 'none'; }
+  for (const b of items) { b.active = active(b); b.li.hidden = !b.active; b.sy = null; if (!b.active) { b.vis = false; b.g.style.display = 'none'; } }
   for (const c of channels) { c.bones = c.all.filter(active); c.x = null; c.bones.forEach((b, i) => { b.slot = i; }); }
   let k = 0, gap = 0, prev = '';
   for (const b of rows.filter(b => b.channel.side > 0)) { const g = b.name.replace(/^\d.*|\s(del|de)\s.*$/g, ''); if (prev !== g && k) gap += 1.5; prev = g; b.lx = b.ly = k++ + gap; }
@@ -1502,7 +1626,7 @@ function setFilter(id) {
   const free = low.filter(b => rows.indexOf(b) > lastTop).length; let over = 0;
   low.forEach((b, i) => { b.ly = i; b.lx = i < free ? i : Math.max(top, free) + 1.5 * (top > 0) + over++; });
   LANES_X = Math.max(...rows.map(b => b.lx)) + 1; LANES_Y = Math.max(top, low.length);
-  listBox.scrollTo({ top: 0, behavior: 'instant' });
+  listBox.scrollTo({ top: 0, behavior: 'instant' }); layoutDirty = linesDirty = true;
 }
 /* Separa posiciones deseadas hasta una distancia mínima sin alterar su orden */
 function spread(items, get, set, width) {
@@ -1527,13 +1651,18 @@ function roundedPath(p, r) {
   }
   const e = p[p.length - 1]; return d + 'L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1);
 }
+let linesDirty = true, linesBusy = false, layoutDirty = true, listView = null;      // el SVG solo se toca si algo cambió
 const wp = V(), half = v => Math.round(v) + .5;
 function updateLines(dt = 1) {
+  linesDirty = false; linesBusy = false;
   if (document.body.classList.contains('no-labels')) return;
+  if (layoutDirty) {                                                             // medidas de la lista: solo al cambiar filtro, tamaño o fuente
+    layoutDirty = false; const top = labelPanel.offsetTop + labelPanel.clientTop; listView = { top: top + listBox.offsetTop, bottom: top + listBox.offsetTop + listBox.clientHeight, edge: labelPanel.offsetLeft };
+    for (const b of items) if (b.active) b.row = top + b.li.offsetTop + b.li.offsetHeight / 2;
+  }
   const w = innerWidth, h = innerHeight, small = w <= 760, P = Math.min(small ? 2 : 4, (small ? 52 : 104) / LANES_Y, (small ? 60 : 150) / LANES_X);   // P = paso entre carriles
-  const box = listBox.getBoundingClientRect(), edge = labelPanel.offsetLeft, topY = small ? 72 : 18, botY = small ? h - 74 : h - 88;
+  const box = listView, edge = box.edge, scroll = listBox.scrollTop, topY = small ? 72 : 18, botY = small ? h - 74 : h - 88;
   const shown = items.filter(b => b.active), live = channels.filter(c => c.bones.length);
-  for (const b of shown) b.rect = b.li.getBoundingClientRect();                   // lecturas primero, escrituras después
   const unit = h / (2 * Math.tan(degToRad(camera.fov / 2)) * camera.position.distanceTo(controls.target));
   for (const b of shown) {
     b.world(wp).project(camera);
@@ -1543,16 +1672,17 @@ function updateLines(dt = 1) {
   for (const c of live) { c.w = (c.bones.length - 1) * P; c.want = Math.max(...c.bones.map(b => b.px)) + unit * (c.side > 0 ? .8 : 1.5) + 5 + c.w / 2; }
   spread(live.filter(c => c.side > 0), c => c.want, (c, x) => { c.to = x; }, c => c.w + P * 2.5);
   channels.at(-1).to = channels.at(-1).want;
-  for (const c of live) { const x = Math.min(c.to, limit - c.w / 2); c.x = c.x === null || dt >= 1 ? x : lerp(c.x, x, k); }
+  for (const c of live) { const x = Math.min(c.to, limit - c.w / 2); c.x = c.x === null || dt >= 1 || Math.abs(x - c.x) < .2 ? x : lerp(c.x, x, k); if (c.x !== x) linesBusy = true; }
   spread(channels.at(-1).bones, b => b.py, (b, y) => { b.to = y; }, () => P + 1);
   for (const b of shown) {
-    const ly = b.rect.top + b.rect.height / 2;
+    const ly = b.row - scroll;
     const visible = isShown(b) && ly > box.top + 4 && ly < box.bottom - 4 && b.front && b.px > 0 && b.px < edge && b.py > 0 && b.py < h;
-    b.g.style.display = visible ? '' : 'none';
+    if (b.vis !== visible) { b.vis = visible; b.g.style.display = visible ? '' : 'none'; }
     if (!visible) continue;
-    const c = b.channel, up = c.side > 0, sy = up ? b.py : (b.sy = b.sy === null || dt >= 1 ? b.to : lerp(b.sy, b.to, k)), jog = Math.abs(sy - b.py);
+    const c = b.channel, up = c.side > 0, sy = up ? b.py : (b.sy = b.sy === null || dt >= 1 || Math.abs(b.to - b.sy) < .2 ? b.to : lerp(b.sy, b.to, k)), jog = Math.abs(sy - b.py); if (!up && sy !== b.to) linesBusy = true;
     const gx = half(c.x - c.w / 2 + b.slot * P), laneY = half(up ? topY + b.ly * P : botY - b.ly * P), laneX = half(edge - 12 - b.lx * P);
-    b.line.setAttribute('d', roundedPath([[b.px, b.py], [Math.min(b.px + jog, gx), sy], [gx, sy], [gx, laneY], [laneX, laneY], [laneX, ly], [edge + 1, ly]], small ? 3 : 6));
+    const d = roundedPath([[b.px, b.py], [Math.min(b.px + jog, gx), sy], [gx, sy], [gx, laneY], [laneX, laneY], [laneX, ly], [edge + 1, ly]], small ? 3 : 6);
+    if (d === b.d) continue; b.d = d; b.line.setAttribute('d', d);
     b.dot.setAttribute('cx', b.px.toFixed(1)); b.dot.setAttribute('cy', b.py.toFixed(1));
   }
 }
@@ -1628,10 +1758,10 @@ function updateFlight(dt) {
 }
 function resize() {
   camera.aspect = backdrop.material.uniforms.aspect.value = innerWidth / innerHeight; updateShift(1);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Q.ratio)); renderer.setSize(innerWidth, innerHeight, false);
   svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
   if (!userMoved) goView(lastView, true);
-  updateLines();
+  layoutDirty = true; camera.updateMatrixWorld(); updateLines(); wake();
 }
 addEventListener('resize', resize);
 
@@ -1655,6 +1785,7 @@ for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => goVi
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new THREE.Clock();
 let musclesReady = false;
+const lastCam = new Float64Array(32);
 function step(dt) {
   const k = reduced.matches ? 1 : 1 - Math.exp(-dt * 6.5), kt = reduced.matches ? 1 : 1 - Math.exp(-dt * 11);
   let moving = false;
@@ -1667,8 +1798,8 @@ function step(dt) {
   scene.background.lerp(T.bg, kt);
   for (const p in lightState) lightState[p] = lerp(lightState[p], T[p], kt);
   backdrop.material.uniforms.hi.value.lerp(T.hi, kt); backdrop.material.uniforms.lo.value.lerp(T.lo, kt); wall.material.opacity = lightState.wall;
-  for (const l of softbox) l.intensity = lightState.key / NK;
-  fill.intensity = lightState.fill; rim.intensity = lightState.rim; hemi.intensity = lightState.hemi; scene.environmentIntensity = lightState.env;
+  for (const l of softbox) l.intensity = lightState.key * Q.key / Math.max(Q.lights, 1);
+  fill.intensity = lightState.fill; rim.intensity = lightState.rim; hemi.intensity = lightState.hemi + Q.hemi; scene.environmentIntensity = lightState.env;
   for (const b of bones) { b.glow = lerp(b.glow, b === hovered ? 1 : 0, 1 - Math.exp(-dt * 14)); b.mat.emissive.copy(T.emissive); b.mat.emissiveIntensity = b.glow * .34; }
   updateShift(kt); updateFlight(dt); controls.update();
   // El esquema de luces acompaña el azimut de la cámara: la dirección se lee igual desde cualquier vista
@@ -1677,13 +1808,49 @@ function step(dt) {
   scene.updateMatrixWorld(); camera.updateMatrixWorld();
   if (moving || !musclesReady) { updateMuscles(current); musclesReady = true; }
   updateLayers(kt, 1 - Math.exp(-dt * 14));
-  pick(); updateLines(dt);
+  pick();
+  let seen = false;                                                              // ¿cambió la cámara? (posición, giro, zoom o encuadre)
+  for (let i = 0; i < 16; i++) { const a = camera.matrixWorld.elements[i], b = camera.projectionMatrix.elements[i]; if (a !== lastCam[i] || b !== lastCam[i + 16]) { lastCam[i] = a; lastCam[i + 16] = b; seen = true; } }
+  if (moving || seen || linesDirty || linesBusy) updateLines(dt);
+  return moving || seen || !!flight || linesBusy;
 }
-function frame() { requestAnimationFrame(frame); step(Math.min(clock.getDelta(), .1)); renderer.render(scene, camera); }
+/* Con la escena quieta no se calcula ni se dibuja nada; cualquier interacción o animación la despierta */
+let awakeUntil = 0, slow = 0, settleFrames = 90;
+function wake() { awakeUntil = performance.now() + 900; }
+for (const e of ['pointerdown', 'pointerup', 'click', 'input', 'change', 'keydown', 'wheel']) addEventListener(e, wake, { capture: true, passive: true });
+controls.addEventListener('change', wake);
+document.addEventListener('visibilitychange', wake); canvas.addEventListener('webglcontextrestored', wake);
+listBox.addEventListener('scroll', () => { linesDirty = true; wake(); }, { passive: true });
+document.fonts?.ready.then(() => { layoutDirty = linesDirty = true; wake(); });
+$('toggle-labels').addEventListener('click', () => { linesDirty = true; });
+$('quality').onchange = e => { chosen = e.target.value; try { localStorage.setItem('visor-calidad', chosen); } catch { /* sin almacenamiento */ } applyQuality(chosen); };
+/* Si nadie eligió perfil y el equipo no llega a unos 35 FPS durante la interacción, baja un nivel */
+function watchSpeed(dt) {
+  if (chosen || quality === 'bajo' || document.hidden) return;
+  if (settleFrames > 0) { settleFrames--; return; }
+  slow = clamp(slow + (dt > .028 ? 1 : -1.5), 0, 90);
+  if (slow === 90) applyQuality(quality === 'alto' ? 'medio' : 'bajo');
+}
+let resting = true;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = clock.getDelta();
+  if (performance.now() > awakeUntil) { resting = true; if (pointerDirty) pick(); if (performance.now() > awakeUntil) return; }
+  if (!resting) watchSpeed(dt);
+  resting = false;
+  if (step(Math.min(dt, .1))) wake();
+  renderer.render(scene, camera);
+}
 
 setPose('Posición Anatómica'); Object.assign(current, target); applyPose(current);
 segmented($('filter'), [['todos', 'Todos'], ['oseo', 'Óseo'], ['muscular', 'Muscular']], setFilter, { label: 'Filtrar etiquetas' })('oseo');
 if (innerWidth <= 1000) setControls(false);
+for (const c of cartilages) lighten(c);
+{ // En Alto se ve la malla fina y la ligera solo proyecta la sombra
+  const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false });
+  for (const b of bones) { lighten(b.mesh); b.proxy = new THREE.Mesh(b.mesh.userData.lite, unseen); b.mesh.add(b.proxy); }
+}
+applyQuality(chosen || detectQuality());
 resize();
 frame();
 window.visorListo = true; $('boot').hidden = true;
